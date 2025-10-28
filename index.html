@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeSpeed - Typing Test</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<style>
+/* ==========================================
+   CSS Variables for Theming
+   ========================================== */
+:root {
+    --bg-primary: #1a1a1a;
+    --bg-secondary: #2a2a2a;
+    --text-primary: #d1d1d1;
+    --text-secondary: #646464;
+    --accent: #e2b714;
+    --correct: #4ade80;
+    --incorrect: #f87171;
+    --border: #3a3a3a;
+    --shadow: rgba(0, 0, 0, 0.3);
+    --font-size-base: 1rem;
+    --font-size-word: 1.75rem;
+}
+[data-theme="light"] {
+    --bg-primary: #f5f5f5;
+    --bg-secondary: #ffffff;
+    --text-primary: #2a2a2a;
+    --text-secondary: #9ca3af;
+    --accent: #d97706;
+    --correct: #16a34a;
+    --incorrect: #dc2626;
+    --border: #e5e7eb;
+    --shadow: rgba(0, 0, 0, 0.1);
+}
+[data-font-size="small"] {
+    --font-size-word: 1.5rem;
+}
+[data-font-size="large"] {
+    --font-size-word: 2.25rem;
+}
+/* ==========================================
+   Base Styles & Reset
+   ========================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+/* ==========================================
+   Layout
+   ========================================== */
+.container {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+/* ==========================================
+   Header
+   ========================================== */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding: 0 1rem;
+}
+.logo {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -1px;
+}
+.settings-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.settings-btn:hover {
+    color: var(--accent);
+    background-color: var(--bg-secondary);
+}
+/* ==========================================
+   Mode Selector
+   ========================================== */
+.mode-selector {
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: center;
+}
+.mode-group {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.mode-btn {
+    padding: 0.5rem 1rem;
+    background-color: var(--bg-secondary);
+    color: var(--text-secondary);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+.mode-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--accent);
+}
+.mode-btn.active {
+    background-color: var(--accent);
+    color: var(--bg-primary);
+    border-color: var(--accent);
+}
+/* ==========================================
+   Metrics Display
+   ========================================== */
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding: 0 1rem;
+}
+.metric {
+    background-color: var(--bg-secondary);
+    padding: 1rem;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+}
+.metric-label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+}
+.metric-value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+/* ==========================================
+   Typing Area
+   ========================================== */
+.typing-area {
+    background-color: var(--bg-secondary);
+    border-radius: 16px;
+    padding: 2.5rem;
+    margin-bottom: 1rem;
+    border: 2px solid var(--border);
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+}
+.words-display {
+    font-size: var(--font-size-word);
+    line-height: 1.8;
+    letter-spacing: 0.5px;
+    word-spacing: 0.5rem;
+    margin-bottom: 1.5rem;
+    user-select: none;
+    overflow-wrap: break-word;
+}
+.word {
+    display: inline-block;
+    margin-right: 0.5rem;
+    margin-bottom: 0.5rem;
+    position: relative;
+    transition: opacity 0.3s ease;
+}
+.word.current {
+    opacity: 1;
+}
+.word.completed {
+    opacity: 0.5;
+}
+.word.pending {
+    opacity: 0.3;
+}
+.char {
+    position: relative;
+    color: var(--text-secondary);
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+.char.correct {
+    color: var(--correct);
+}
+.char.incorrect {
+    color: var(--incorrect);
+    background-color: rgba(248, 113, 113, 0.2);
+    border-radius: 3px;
+}
+.char.extra {
+    color: var(--incorrect);
+    background-color: rgba(248, 113, 113, 0.2);
+    border-radius: 3px;
+}
+/* Caret */
+.char.active::before {
+    content: '';
+    position: absolute;
+    left: -2px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: var(--accent);
+}
+body:not([data-caret-blink="false"]) .char.active::before {
+    animation: blink 1s infinite;
+}
+@keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+}
+/* Typing Input (hidden but focusable) */
+.typing-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+/* Screen Reader Only */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+}
+/* ==========================================
+   Hint
+   ========================================== */
+.hint {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+}
+kbd {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: monospace;
+    font-size: 0.85rem;
+}
+/* ==========================================
+   Modal
+   ========================================== */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+}
+.modal.active {
+    display: flex;
+}
+.modal-content {
+    background-color: var(--bg-secondary);
+    border-radius: 16px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px var(--shadow);
+    border: 1px solid var(--border);
+}
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border);
+}
+.modal-header h2 {
+    font-size: 1.5rem;
+    color: var(--accent);
+}
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+.close-btn:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+}
+.modal-body {
+    padding: 1.5rem;
+}
+/* ==========================================
+   Settings
+   ========================================== */
+.setting-group {
+    margin-bottom: 1.5rem;
+}
+.setting-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+.setting-group select {
+    width: 100%;
+    padding: 0.75rem;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.setting-group select:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+.setting-group input[type="checkbox"] {
+    margin-right: 0.5rem;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--accent);
+}
+.setting-group label:has(input[type="checkbox"]) {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+/* ==========================================
+   Buttons
+   ========================================== */
+.btn-primary,
+.btn-secondary {
+    width: 100%;
+    padding: 0.875rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.btn-primary {
+    background-color: var(--accent);
+    color: var(--bg-primary);
+}
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(226, 183, 20, 0.3);
+}
+.btn-secondary {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+}
+.btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+/* ==========================================
+   Results
+   ========================================== */
+.results-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.result-item {
+    background-color: var(--bg-primary);
+    padding: 1.25rem;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+}
+.result-label {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+}
+.result-value {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+/* ==========================================
+   High Scores
+   ========================================== */
+#scoresList {
+    margin-bottom: 1.5rem;
+}
+.score-item {
+    background-color: var(--bg-primary);
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1rem;
+    align-items: center;
+}
+.score-rank {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 40px;
+    text-align: center;
+}
+.score-details {
+    display: flex;
+    flex-direction: column;
+}
+.score-wpm {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+.score-accuracy {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+.score-date {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    text-align: right;
+}
+.no-scores {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-secondary);
+    font-style: italic;
+}
+/* ==========================================
+   Responsive Design
+   ========================================== */
+@media (max-width: 768px) {
+    .logo {
+        font-size: 1.5rem;
+    }
+    
+    .typing-area {
+        padding: 1.5rem;
+        min-height: 200px;
+    }
+    
+    .words-display {
+        font-size: 1.25rem;
+    }
+    
+    [data-font-size="small"] .words-display {
+        font-size: 1.1rem;
+    }
+    
+    [data-font-size="large"] .words-display {
+        font-size: 1.5rem;
+    }
+    
+    .metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .metric-value {
+        font-size: 1.25rem;
+    }
+    
+    .results-stats {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 480px) {
+    .mode-group {
+        gap: 0.25rem;
+    }
+    
+    .mode-btn {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.85rem;
+    }
+    
+    .typing-area {
+        padding: 1rem;
+    }
+}
+/* ==========================================
+   Focus Styles for Accessibility
+   ========================================== */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+/* ==========================================
+   Loading State
+   ========================================== */
+.typing-area.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+</style>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">TypeSpeed</h1>
+            <button class="settings-btn" aria-label="Open settings" title="Settings (Ctrl+S)">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M12 1v6m0 6v6m0-6h6m-6 0H6"></path>
+                    <path d="M19.1 4.9l-4.2 4.2m0 5.8l4.2 4.2M4.9 4.9l4.2 4.2m0 5.8l-4.2 4.2"></path>
+                </svg>
+            </button>
+        </header>
+        <div class="mode-selector">
+            <div class="mode-group">
+                <button class="mode-btn" data-mode="time" data-value="30">30s</button>
+                <button class="mode-btn active" data-mode="time" data-value="60">60s</button>
+                <button class="mode-btn" data-mode="words" data-value="15">15 words</button>
+                <button class="mode-btn" data-mode="words" data-value="30">30 words</button>
+                <button class="mode-btn" data-mode="words" data-value="60">60 words</button>
+            </div>
+        </div>
+        <div class="metrics">
+            <div class="metric">
+                <span class="metric-label">WPM</span>
+                <span class="metric-value" id="wpm">0</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Accuracy</span>
+                <span class="metric-value" id="accuracy">100%</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Time</span>
+                <span class="metric-value" id="time">0s</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Characters</span>
+                <span class="metric-value" id="characters">0</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Mistakes</span>
+                <span class="metric-value" id="mistakes">0</span>
+            </div>
+        </div>
+        <main class="typing-area">
+            <div class="words-display" id="wordsDisplay" aria-live="polite"></div>
+            <label for="typingInput" class="sr-only">Type the words shown above</label>
+            <input
+                type="text"
+                id="typingInput"
+                class="typing-input"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-label="Typing input field"
+            >
+        </main>
+        <div class="hint">
+            Press <kbd>Tab</kbd> to restart or <kbd>Ctrl+S</kbd> for settings
+        </div>
+        <div class="modal" id="settingsModal" role="dialog" aria-labelledby="settingsTitle" aria-modal="true">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="settingsTitle">Settings</h2>
+                    <button class="close-btn" aria-label="Close settings">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="setting-group">
+                        <label for="themeSelect">Theme</label>
+                        <select id="themeSelect">
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label for="fontSizeSelect">Font Size</label>
+                        <select id="fontSizeSelect">
+                            <option value="small">Small</option>
+                            <option value="medium">Medium</option>
+                            <option value="large">Large</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label>
+                            <input type="checkbox" id="caretBlinkCheck" checked>
+                            Caret Blink
+                        </label>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label>
+                            <input type="checkbox" id="soundCheck" checked>
+                            Sound on Mistake
+                        </label>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <button class="btn-secondary" id="viewScoresBtn">View High Scores</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal" id="resultsModal" role="dialog" aria-labelledby="resultsTitle" aria-modal="true">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="resultsTitle">Test Complete!</h2>
+                    <button class="close-btn" aria-label="Close results">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="results-stats">
+                        <div class="result-item">
+                            <span class="result-label">WPM</span>
+                            <span class="result-value" id="finalWpm">0</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Accuracy</span>
+                            <span class="result-value" id="finalAccuracy">100%</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Time</span>
+                            <span class="result-value" id="finalTime">0s</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Characters</span>
+                            <span class="result-value" id="finalCharacters">0</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Mistakes</span>
+                            <span class="result-value" id="finalMistakes">0</span>
+                        </div>
+                    </div>
+                    <button class="btn-primary" id="restartBtn">Restart Test</button>
+                </div>
+            </div>
+        </div>
+        <div class="modal" id="scoresModal" role="dialog" aria-labelledby="scoresTitle" aria-modal="true">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="scoresTitle">High Scores (Top 5)</h2>
+                    <button class="close-btn" aria-label="Close high scores">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="scoresList"></div>
+                    <button class="btn-secondary" id="clearScoresBtn">Clear All Scores</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+// ==========================================
+// TypeSpeed - Typing Test Application
+// ==========================================
+// Word list for typing test
+const WORD_LIST = [
+    'the', 'be', 'to', 'of', 'and', 'a', 'in', 'that', 'have', 'it',
+    'for', 'not', 'on', 'with', 'as', 'you', 'do', 'at', 'this', 'but',
+    'his', 'by', 'from', 'they', 'we', 'say', 'her', 'she', 'or', 'an',
+    'will', 'my', 'one', 'all', 'would', 'there', 'their', 'what', 'so', 'up',
+    'out', 'if', 'about', 'who', 'get', 'which', 'go', 'me', 'when', 'make',
+    'can', 'like', 'time', 'just', 'him', 'know', 'take', 'people', 'into', 'year',
+    'your', 'good', 'some', 'could', 'them', 'see', 'other', 'than', 'then', 'now',
+    'look', 'only', 'come', 'its', 'over', 'think', 'also', 'back', 'after', 'use',
+    'two', 'how', 'our', 'work', 'first', 'well', 'way', 'even', 'new', 'want',
+    'because', 'any', 'these', 'give', 'day', 'most', 'us', 'is', 'was', 'are',
+    'been', 'has', 'had', 'were', 'said', 'did', 'having', 'may', 'should', 'am',
+    'being', 'able', 'though', 'until', 'both', 'such', 'here', 'where', 'why', 'how',
+    'each', 'own', 'must', 'those', 'very', 'through', 'still', 'try', 'since', 'while',
+    'too', 'another', 'much', 'before', 'right', 'same', 'great', 'under', 'every', 'around',
+    'never', 'long', 'away', 'something', 'show', 'upon', 'world', 'house', 'small', 'hand'
+];
+// ==========================================
+// State Management
+// ==========================================
+const state = {
+    mode: 'time', // 'time' or 'words'
+    modeValue: 60, // 60 seconds or 60 words
+    words: [],
+    typedWords: [], // Stored typed inputs for completed words
+    currentWordIndex: 0,
+    currentCharIndex: 0,
+    correctChars: 0,
+    incorrectChars: 0,
+    totalChars: 0,
+    mistakes: 0,
+    startTime: null,
+    endTime: null,
+    timerInterval: null,
+    metricsInterval: null,
+    isTestActive: false,
+    isTestComplete: false,
+    settings: {
+        theme: 'dark',
+        fontSize: 'medium',
+        caretBlink: true,
+        sound: true
+    }
+};
+// ==========================================
+// DOM Elements
+// ==========================================
+const elements = {
+    wordsDisplay: document.getElementById('wordsDisplay'),
+    typingInput: document.getElementById('typingInput'),
+    wpm: document.getElementById('wpm'),
+    accuracy: document.getElementById('accuracy'),
+    time: document.getElementById('time'),
+    characters: document.getElementById('characters'),
+    mistakes: document.getElementById('mistakes'),
+    settingsBtn: document.querySelector('.settings-btn'),
+    settingsModal: document.getElementById('settingsModal'),
+    resultsModal: document.getElementById('resultsModal'),
+    scoresModal: document.getElementById('scoresModal'),
+    modeBtns: document.querySelectorAll('.mode-btn'),
+    themeSelect: document.getElementById('themeSelect'),
+    fontSizeSelect: document.getElementById('fontSizeSelect'),
+    caretBlinkCheck: document.getElementById('caretBlinkCheck'),
+    soundCheck: document.getElementById('soundCheck'),
+    viewScoresBtn: document.getElementById('viewScoresBtn'),
+    restartBtn: document.getElementById('restartBtn'),
+    clearScoresBtn: document.getElementById('clearScoresBtn')
+};
+// ==========================================
+// Initialization
+// ==========================================
+function init() {
+    loadSettings();
+    applySettings();
+    generateWords();
+    renderWords();
+    attachEventListeners();
+    elements.typingInput.focus();
+}
+// ==========================================
+// Word Generation
+// ==========================================
+function generateWords() {
+    const wordCount = state.mode === 'words' ? state.modeValue : 60;
+    state.words = [];
+    
+    for (let i = 0; i < wordCount; i++) {
+        const randomWord = WORD_LIST[Math.floor(Math.random() * WORD_LIST.length)];
+        state.words.push(randomWord);
+    }
+}
+function renderWords() {
+    elements.wordsDisplay.innerHTML = '';
+    
+    state.words.forEach((word, wordIndex) => {
+        const wordSpan = document.createElement('span');
+        wordSpan.className = 'word';
+        wordSpan.dataset.index = wordIndex;
+        
+        if (wordIndex === state.currentWordIndex) {
+            wordSpan.classList.add('current');
+        } else if (wordIndex < state.currentWordIndex) {
+            wordSpan.classList.add('completed');
+        } else {
+            wordSpan.classList.add('pending');
+        }
+        
+        const typed = wordIndex < state.currentWordIndex ? state.typedWords[wordIndex] : null;
+        const chars = word.split('');
+        
+        const maxLength = typed ? Math.max(chars.length, typed.length) : chars.length;
+        
+        for (let charIndex = 0; charIndex < maxLength; charIndex++) {
+            const charSpan = document.createElement('span');
+            charSpan.className = 'char';
+            charSpan.dataset.index = charIndex;
+            
+            if (wordIndex === state.currentWordIndex && charIndex === state.currentCharIndex) {
+                charSpan.classList.add('active');
+            }
+            
+            if (wordIndex < state.currentWordIndex && typed) {
+                if (charIndex < chars.length && charIndex < typed.length) {
+                    charSpan.textContent = chars[charIndex];
+                    if (typed[charIndex] === chars[charIndex]) {
+                        charSpan.classList.add('correct');
+                    } else {
+                        charSpan.classList.add('incorrect');
+                    }
+                } else if (charIndex < chars.length) {
+                    // Missing character
+                    charSpan.textContent = chars[charIndex];
+                    charSpan.classList.add('incorrect');
+                } else {
+                    // Extra character
+                    charSpan.textContent = typed[charIndex];
+                    charSpan.classList.add('extra');
+                    charSpan.classList.add('incorrect');
+                }
+            } else {
+                charSpan.textContent = charIndex < chars.length ? chars[charIndex] : '';
+            }
+            
+            wordSpan.appendChild(charSpan);
+        }
+        
+        elements.wordsDisplay.appendChild(wordSpan);
+    });
+}
+// ==========================================
+// Event Listeners
+// ==========================================
+function attachEventListeners() {
+    // Typing input
+    elements.typingInput.addEventListener('input', handleInput);
+    elements.typingInput.addEventListener('keydown', handleKeyDown);
+    
+    // Prevent paste
+    elements.typingInput.addEventListener('paste', (e) => e.preventDefault());
+    
+    // Click on typing area to focus input
+    elements.wordsDisplay.addEventListener('click', () => {
+        elements.typingInput.focus();
+    });
+    
+    // Mode selection
+    elements.modeBtns.forEach(btn => {
+        btn.addEventListener('click', () => handleModeChange(btn));
+    });
+    
+    // Settings
+    elements.settingsBtn.addEventListener('click', openSettings);
+    elements.themeSelect.addEventListener('change', handleThemeChange);
+    elements.fontSizeSelect.addEventListener('change', handleFontSizeChange);
+    elements.caretBlinkCheck.addEventListener('change', handleCaretBlinkChange);
+    elements.soundCheck.addEventListener('change', handleSoundChange);
+    elements.viewScoresBtn.addEventListener('click', openScores);
+    elements.clearScoresBtn.addEventListener('click', clearScores);
+    
+    // Modal close buttons
+    document.querySelectorAll('.close-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.target.closest('.modal').classList.remove('active');
+            elements.typingInput.focus();
+        });
+    });
+    
+    // Click outside modal to close
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+                elements.typingInput.focus();
+            }
+        });
+    });
+    
+    // Restart button
+    elements.restartBtn.addEventListener('click', () => {
+        elements.resultsModal.classList.remove('active');
+        resetTest();
+    });
+    
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+        // Tab to restart
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            resetTest();
+        }
+        
+        // Ctrl+S to open settings
+        if (e.ctrlKey && e.key === 's') {
+            e.preventDefault();
+            openSettings();
+        }
+        
+        // Escape to close modals
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.classList.remove('active');
+            });
+            elements.typingInput.focus();
+        }
+    });
+    
+    // Focus management - always keep input focused when not in modal
+    document.addEventListener('click', (e) => {
+        const isModal = e.target.closest('.modal');
+        const isButton = e.target.closest('button');
+        
+        if (!isModal && !isButton) {
+            elements.typingInput.focus();
+        }
+    });
+}
+// ==========================================
+// Input Handling
+// ==========================================
+function handleInput(e) {
+    if (state.isTestComplete) return;
+    
+    // Start test on first input
+    if (!state.isTestActive) {
+        startTest();
+    }
+    
+    const input = e.target.value;
+    const currentWord = state.words[state.currentWordIndex];
+    
+    // Check if word is complete (space or word matches)
+    if (input.endsWith(' ')) {
+        handleWordComplete(input.trim());
+        e.target.value = '';
+    } else {
+        updateWordDisplay(input);
+    }
+}
+function handleKeyDown(e) {
+    if (state.isTestComplete) return;
+    
+    // Start test on first keydown (for non-character keys like backspace)
+    if (!state.isTestActive && e.key === 'Backspace') {
+        // Don't start on backspace
+        return;
+    }
+}
+function updateWordDisplay(input) {
+    const currentWord = state.words[state.currentWordIndex];
+    const wordElement = elements.wordsDisplay.querySelector(`[data-index="${state.currentWordIndex}"]`);
+    const chars = wordElement.querySelectorAll('.char');
+    
+    chars.forEach((char, index) => {
+        char.classList.remove('correct', 'incorrect', 'active');
+        
+        if (index < input.length) {
+            if (input[index] === currentWord[index]) {
+                char.classList.add('correct');
+            } else {
+                char.classList.add('incorrect');
+            }
+        }
+        
+        if (index === input.length) {
+            char.classList.add('active');
+        }
+    });
+    
+    state.currentCharIndex = input.length;
+}
+function handleWordComplete(input) {
+    const currentWord = state.words[state.currentWordIndex];
+    let correctInWord = 0;
+    let incorrectInWord = 0;
+    
+    // Count correct and incorrect characters
+    for (let i = 0; i < Math.max(input.length, currentWord.length); i++) {
+        if (i < input.length && i < currentWord.length) {
+            if (input[i] === currentWord[i]) {
+                correctInWord++;
+            } else {
+                incorrectInWord++;
+                state.mistakes++;
+            }
+        } else {
+            // Missing or extra characters
+            incorrectInWord++;
+            state.mistakes++;
+        }
+    }
+    
+    // Add space as a character
+    state.totalChars += currentWord.length + 1;
+    state.correctChars += correctInWord;
+    state.incorrectChars += incorrectInWord;
+    
+    // Play error sound if there were mistakes
+    if (incorrectInWord > 0 && state.settings.sound) {
+        playErrorSound();
+    }
+    
+    // Store the typed word
+    state.typedWords.push(input);
+    
+    // Move to next word
+    state.currentWordIndex++;
+    state.currentCharIndex = 0;
+    
+    // Check if test is complete
+    if (state.mode === 'words' && state.currentWordIndex >= state.words.length) {
+        endTest();
+        return;
+    }
+    
+    renderWords();
+    updateMetrics();
+}
+// ==========================================
+// Test Flow
+// ==========================================
+function startTest() {
+    state.isTestActive = true;
+    state.startTime = Date.now();
+    
+    // Start metrics update interval
+    state.metricsInterval = setInterval(updateMetrics, 100);
+    
+    // Start timer for timed mode
+    if (state.mode === 'time') {
+        state.timerInterval = setInterval(() => {
+            const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+            if (elapsed >= state.modeValue) {
+                endTest();
+            }
+        }, 100);
+    }
+}
+function endTest() {
+    state.isTestComplete = true;
+    state.isTestActive = false;
+    state.endTime = Date.now();
+    
+    if (state.mode === 'time') {
+        state.endTime = state.startTime + state.modeValue * 1000;
+    }
+    
+    clearInterval(state.metricsInterval);
+    clearInterval(state.timerInterval);
+    
+    updateMetrics();
+    saveScore();
+    showResults();
+}
+function resetTest() {
+    // Reset state
+    state.currentWordIndex = 0;
+    state.currentCharIndex = 0;
+    state.correctChars = 0;
+    state.incorrectChars = 0;
+    state.totalChars = 0;
+    state.mistakes = 0;
+    state.startTime = null;
+    state.endTime = null;
+    state.typedWords = [];
+    state.isTestActive = false;
+    state.isTestComplete = false;
+    
+    clearInterval(state.metricsInterval);
+    clearInterval(state.timerInterval);
+    
+    // Reset UI
+    elements.typingInput.value = '';
+    elements.wpm.textContent = '0';
+    elements.accuracy.textContent = '100%';
+    elements.time.textContent = '0s';
+    elements.characters.textContent = '0';
+    elements.mistakes.textContent = '0';
+    
+    // Generate new words
+    generateWords();
+    renderWords();
+    
+    elements.typingInput.focus();
+}
+// ==========================================
+// Metrics Calculation
+// ==========================================
+function updateMetrics() {
+    const now = state.isTestComplete ? state.endTime : Date.now();
+    let elapsed = state.startTime ? (now - state.startTime) / 1000 : 0;
+    
+    if (state.mode === 'time' && elapsed > state.modeValue) {
+        elapsed = state.modeValue;
+    }
+    
+    const minutes = elapsed / 60;
+    
+    // WPM calculation (standard: 5 characters = 1 word)
+    const wordsTyped = state.correctChars / 5;
+    const wpm = minutes > 0 ? Math.round(wordsTyped / minutes) : 0;
+    
+    // Accuracy calculation
+    const totalTyped = state.correctChars + state.incorrectChars;
+    const accuracy = totalTyped > 0 ? Math.round((state.correctChars / totalTyped) * 100) : 100;
+    
+    // Update display
+    elements.wpm.textContent = wpm;
+    elements.accuracy.textContent = `${accuracy}%`;
+    elements.time.textContent = `${Math.floor(elapsed)}s`;
+    elements.characters.textContent = state.correctChars;
+    elements.mistakes.textContent = state.mistakes;
+}
+// ==========================================
+// Results Display
+// ==========================================
+function showResults() {
+    const elapsed = (state.endTime - state.startTime) / 1000;
+    const minutes = elapsed / 60;
+    const wordsTyped = state.correctChars / 5;
+    const wpm = minutes > 0 ? Math.round(wordsTyped / minutes) : 0;
+    const totalTyped = state.correctChars + state.incorrectChars;
+    const accuracy = totalTyped > 0 ? Math.round((state.correctChars / totalTyped) * 100) : 100;
+    
+    document.getElementById('finalWpm').textContent = wpm;
+    document.getElementById('finalAccuracy').textContent = `${accuracy}%`;
+    document.getElementById('finalTime').textContent = `${Math.floor(elapsed)}s`;
+    document.getElementById('finalCharacters').textContent = state.correctChars;
+    document.getElementById('finalMistakes').textContent = state.mistakes;
+    
+    elements.resultsModal.classList.add('active');
+}
+// ==========================================
+// Mode Selection
+// ==========================================
+function handleModeChange(btn) {
+    const mode = btn.dataset.mode;
+    const value = parseInt(btn.dataset.value);
+    
+    state.mode = mode;
+    state.modeValue = value;
+    
+    // Update active button
+    elements.modeBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    
+    // Reset test
+    resetTest();
+}
+// ==========================================
+// Settings
+// ==========================================
+function openSettings() {
+    elements.settingsModal.classList.add('active');
+}
+function handleThemeChange(e) {
+    state.settings.theme = e.target.value;
+    saveSettings();
+    applySettings();
+}
+function handleFontSizeChange(e) {
+    state.settings.fontSize = e.target.value;
+    saveSettings();
+    applySettings();
+}
+function handleCaretBlinkChange(e) {
+    state.settings.caretBlink = e.target.checked;
+    saveSettings();
+    applySettings();
+}
+function handleSoundChange(e) {
+    state.settings.sound = e.target.checked;
+    saveSettings();
+}
+function applySettings() {
+    // Theme
+    document.body.dataset.theme = state.settings.theme;
+    elements.themeSelect.value = state.settings.theme;
+    
+    // Font size
+    document.body.dataset.fontSize = state.settings.fontSize;
+    elements.fontSizeSelect.value = state.settings.fontSize;
+    
+    // Caret blink
+    document.body.dataset.caretBlink = state.settings.caretBlink;
+    elements.caretBlinkCheck.checked = state.settings.caretBlink;
+    
+    // Sound
+    elements.soundCheck.checked = state.settings.sound;
+}
+function loadSettings() {
+    const saved = localStorage.getItem('typeSpeedSettings');
+    if (saved) {
+        state.settings = { ...state.settings, ...JSON.parse(saved) };
+    }
+}
+function saveSettings() {
+    localStorage.setItem('typeSpeedSettings', JSON.stringify(state.settings));
+}
+// ==========================================
+// High Scores
+// ==========================================
+function saveScore() {
+    const elapsed = (state.endTime - state.startTime) / 1000;
+    const minutes = elapsed / 60;
+    const wordsTyped = state.correctChars / 5;
+    const wpm = minutes > 0 ? Math.round(wordsTyped / minutes) : 0;
+    const totalTyped = state.correctChars + state.incorrectChars;
+    const accuracy = totalTyped > 0 ? Math.round((state.correctChars / totalTyped) * 100) : 100;
+    
+    const score = {
+        wpm,
+        accuracy,
+        date: new Date().toLocaleDateString(),
+        time: new Date().toLocaleTimeString(),
+        mode: state.mode,
+        modeValue: state.modeValue
+    };
+    
+    let scores = getScores();
+    scores.push(score);
+    
+    // Sort by WPM descending, then by accuracy
+    scores.sort((a, b) => {
+        if (b.wpm !== a.wpm) return b.wpm - a.wpm;
+        return b.accuracy - a.accuracy;
+    });
+    
+    // Keep top 5
+    scores = scores.slice(0, 5);
+    
+    localStorage.setItem('typeSpeedScores', JSON.stringify(scores));
+}
+function getScores() {
+    const saved = localStorage.getItem('typeSpeedScores');
+    return saved ? JSON.parse(saved) : [];
+}
+function openScores() {
+    const scores = getScores();
+    const scoresList = document.getElementById('scoresList');
+    
+    if (scores.length === 0) {
+        scoresList.innerHTML = '<div class="no-scores">No high scores yet. Complete a test to set a record!</div>';
+    } else {
+        scoresList.innerHTML = scores.map((score, index) => `
+            <div class="score-item">
+                <div class="score-rank">#${index + 1}</div>
+                <div class="score-details">
+                    <div class="score-wpm">${score.wpm} WPM</div>
+                    <div class="score-accuracy">Accuracy: ${score.accuracy}%</div>
+                </div>
+                <div class="score-date">${score.date}<br>${score.time}</div>
+            </div>
+        `).join('');
+    }
+    
+    elements.scoresModal.classList.add('active');
+}
+function clearScores() {
+    if (confirm('Are you sure you want to clear all high scores?')) {
+        localStorage.removeItem('typeSpeedScores');
+        openScores(); // Refresh the display
+    }
+}
+// ==========================================
+// Sound Effects
+// ==========================================
+function playErrorSound() {
+    // Create a simple beep sound using Web Audio API
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    
+    oscillator.frequency.value = 300; // Frequency in Hz
+    oscillator.type = 'sine';
+    
+    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+    
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + 0.1);
+}
+// ==========================================
+// Initialize App
+// ==========================================
+document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
