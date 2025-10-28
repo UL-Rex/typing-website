@@ -1,0 +1,2 @@
+# typing-website
+for fun
